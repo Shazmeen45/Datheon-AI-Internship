@@ -9,8 +9,18 @@ from text_splitter import split_text
 from vector_store import create_vector_store
 
 
-def build_rag_pipeline(document_name="sample.txt"):
+# ==========================================
+# 1. BUILD RAG PIPELINE
+# ==========================================
 
+def build_rag_pipeline(document_name="sample.txt"):
+    """
+    Load a document, split it into chunks,
+    create a vector database and initialize
+    the local LLM and RAG prompt.
+    """
+
+    # Get Task 02 data directory
     data_path = (
         Path(__file__).resolve().parents[1]
         / "data"
@@ -19,16 +29,19 @@ def build_rag_pipeline(document_name="sample.txt"):
 
     # 1. Load document
     print("\nLoading document...")
+
     documents = load_document(data_path)
 
-    # 2. Split document
+    # 2. Split document into chunks
     print("Splitting document...")
+
     chunks = split_text(documents)
 
     print(f"Total chunks created: {len(chunks)}")
 
     # 3. Create vector database
     print("Creating vector database...")
+
     vector_store = create_vector_store(chunks)
 
     # 4. Initialize local LLM
@@ -73,7 +86,16 @@ ANSWER:
     return vector_store, llm, prompt
 
 
+# ==========================================
+# 2. ASK QUESTION
+# ==========================================
+
 def ask_question(vector_store, llm, prompt, question):
+    """
+    Retrieve relevant document chunks,
+    generate an answer and return the answer
+    with source citations.
+    """
 
     # 1. Retrieve relevant chunks
     print("\nSearching documents...")
@@ -83,9 +105,14 @@ def ask_question(vector_store, llm, prompt, question):
         k=5
     )
 
+    # Handle empty search results
     if not documents:
-        print("No relevant information found.")
-        return
+
+        message = "No relevant information found in the document."
+
+        print(message)
+
+        return message
 
     # 2. Prepare context
     context = "\n\n".join(
@@ -95,10 +122,12 @@ def ask_question(vector_store, llm, prompt, question):
 
     # 3. Display retrieved context
     print("\n========== RETRIEVED CONTEXT ==========")
+
     print(context)
+
     print("=======================================")
 
-    # 4. Generate answer
+    # 4. Generate AI answer
     messages = prompt.format_messages(
         context=context,
         question=question
@@ -108,17 +137,14 @@ def ask_question(vector_store, llm, prompt, question):
 
     response = llm.invoke(messages)
 
-    # 5. Display answer
-    print("\n========== QUESTION ==========")
-    print(question)
+    answer = str(response.content)
 
-    print("\n========== AI ANSWER ==========")
-    print(response.content)
-
-    # 6. Display source citations
+    # 5. Collect source citations
     print("\n========== SOURCES ==========")
 
     displayed_sources = set()
+
+    sources = []
 
     for document in documents:
 
@@ -130,28 +156,65 @@ def ask_question(vector_store, llm, prompt, question):
         page = document.metadata.get("page")
 
         if page is not None:
+
             citation = f"{source}, Page {page + 1}"
+
         else:
+
             citation = source
 
         if citation not in displayed_sources:
+
             print(f"- {citation}")
+
             displayed_sources.add(citation)
+
+            sources.append(citation)
 
     print("==============================")
 
+    # 6. Prepare final answer
+    final_answer = answer
+
+    if sources:
+
+        final_answer += "\n\nSources:\n"
+
+        for source in sources:
+
+            final_answer += f"- {source}\n"
+
+    # 7. Return answer for Streamlit or other applications
+    return final_answer
+
+
+# ==========================================
+# 3. MAIN PROGRAM
+# ==========================================
 
 if __name__ == "__main__":
 
+    # Build RAG pipeline
     vector_store, llm, prompt = build_rag_pipeline(
         "sample.txt"
     )
 
-    user_question = input("\nEnter your question: ")
+    # Get user question
+    user_question = input(
+        "\nEnter your question: "
+    )
 
-    ask_question(
+    # Generate and return answer
+    final_answer = ask_question(
         vector_store,
         llm,
         prompt,
         user_question
     )
+
+    # Display final answer
+    print("\n========== FINAL ANSWER ==========")
+
+    print(final_answer)
+
+    print("==================================")

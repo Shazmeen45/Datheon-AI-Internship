@@ -1,20 +1,28 @@
-# Task 04: Interactive AI Chatbot with Streamlit
+# Task 04: Multi-Mode AI Chatbot
 
-## Project Overview
-
-This project is an interactive AI chatbot built using Python, Streamlit, LangChain, and Ollama. It allows users to communicate with a locally running Large Language Model (LLM) through a simple web interface.
-
-The chatbot maintains conversation history during the session and generates responses in a streaming format.
+A multi-mode AI chatbot built using Python, Streamlit, LangChain, and Ollama. The application provides three modes: General AI Chat, Document Question Answering (RAG), and AI Agent.
 
 ## Features
 
-- Interactive chat interface using Streamlit
-- Local AI model integration with Ollama
-- LangChain-based conversation handling
-- Streaming AI responses
-- Conversation history using Streamlit session state
-- Clear Chat functionality
-- No paid API key required
+### 1. General AI Chat
+- Conversational AI assistant.
+- Maintains chat history during the session.
+- Uses a locally running Ollama language model.
+- Streams responses in the chat interface.
+
+### 2. Document Q&A (RAG)
+- Retrieves relevant information from documents.
+- Uses text embeddings and a Chroma vector database.
+- Generates answers using retrieved document context.
+- Displays source information with answers.
+- Uses a local Ollama model.
+
+### 3. AI Agent
+- Uses LangChain Agent functionality.
+- Calculator tool for mathematical operations.
+- File Reader tool for reading local text files.
+- Web Search tool for retrieving online information.
+- Returns tool results and available source links.
 
 ## Technologies Used
 
@@ -24,11 +32,16 @@ The chatbot maintains conversation history during the session and generates resp
 - LangChain Ollama
 - Ollama
 - Llama 3.2 (1B)
+- ChromaDB
+- Hugging Face Sentence Transformers
+- DuckDuckGo Search
 
 ## Project Structure
 
 ```text
 task_04_streamlit_chatbot/
+│
+├── data/
 │
 ├── src/
 │   └── app.py
@@ -36,72 +49,18 @@ task_04_streamlit_chatbot/
 └── README.md
 ```
 
-## How It Works
+The application also uses shared components from:
 
-1. Streamlit creates the chatbot web interface.
-2. Ollama loads the locally installed Llama 3.2 (1B) model.
-3. LangChain sends conversation messages to the model.
-4. The model generates responses, which are displayed as a stream.
-5. Streamlit session state stores conversation history.
-6. The Clear Chat button resets the conversation.
+- `task_02_rag_assistant/` — document loading and text splitting.
+- `task_03_ai_agent/` — AI agent and its tools.
 
-## Installation and Setup
+## Requirements
 
-### 1. Install Dependencies
+- Python 3.13
+- Ollama
+- Llama 3.2 (1B)
+- Required Python packages from the root `requirements.txt`.
 
-From the project root directory, run:
+## Installation
 
-```bash
-python -m pip install -r requirements.txt
-```
-
-### 2. Install and Run Ollama
-
-Install Ollama and download the model:
-
-```bash
-ollama pull llama3.2:1b
-```
-
-Make sure Ollama is running.
-
-### 3. Run the Application
-
-From the project root directory, execute:
-
-```bash
-python -m streamlit run task_04_streamlit_chatbot/src/app.py
-```
-
-The application will open in your browser at:
-
-```text
-http://localhost:8501
-```
-
-## Example Interaction
-
-**User:** What is Artificial Intelligence?
-
-**AI Chatbot:** Artificial Intelligence is a technology that enables machines to perform tasks that normally require human intelligence.
-
-**User:** My name is Shazmeen.
-
-**AI Chatbot:** Nice to meet you, Shazmeen!
-
-**User:** What is my name?
-
-**AI Chatbot:** Your name is Shazmeen.
-
-## Learning Outcomes
-
-- Building interactive AI applications with Streamlit
-- Integrating local LLMs using Ollama
-- Using LangChain for AI conversations
-- Managing chat history with session state
-- Implementing streaming responses
-- Developing applications without paid API services
-
-## Author
-
-Shazmeen Irshad
+###
